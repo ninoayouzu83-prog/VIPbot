@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云音乐会员活动 AI Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 顶部导航 */
+        .top-bar {
+            height: 56px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .logo-badge {
+            font-size: 11px;
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #fff;
+        }
+
+        /* 主体布局 */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 56px);
+        }
+
+        /* 左侧对话区 */
+        .chat-panel {
+            width: 420px;
+            min-width: 420px;
+            background: #12121f;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-header .dot {
+            width: 8px;
+            height: 8px;
+            background: #2ecc71;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+            max-width: 95%;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .message.bot .message-avatar {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .message-content {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .message.bot .message-content {
+            background: #1e1e35;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-top-left-radius: 4px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-top-right-radius: 4px;
+        }
+
+        .message-content .action-btn {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 14px;
+            background: rgba(231, 76, 60, 0.15);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .message-content .action-btn:hover {
+            background: rgba(231, 76, 60, 0.25);
+        }
+
+        .message-content .action-btn.confirm {
+            background: rgba(46, 204, 113, 0.15);
+            border-color: rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+            margin-left: 8px;
+        }
+
+        .chat-input-area {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: #1a1a2e;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 4px 4px 4px 16px;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input-wrapper:focus-within {
+            border-color: rgba(231, 76, 60, 0.5);
+        }
+
+        .chat-input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: #e0e0e0;
+            font-size: 13px;
+            padding: 8px 0;
+        }
+
+        .chat-input::placeholder {
+            color: #555;
+        }
+
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 右侧Project面板 */
+        .project-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0f0f1a;
+        }
+
+        .project-tabs {
+            display: flex;
+            padding: 0 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background: #12121f;
+        }
+
+        .project-tab {
+            padding: 14px 20px;
+            font-size: 13px;
+            color: #888;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .project-tab:hover {
+            color: #bbb;
+        }
+
+        .project-tab.active {
+            color: #e74c3c;
+            border-bottom-color: #e74c3c;
+        }
+
+        .tab-status {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .tab-status.running {
+            background: #f39c12;
+            animation: pulse 1.5s infinite;
+        }
+
+        .tab-status.done {
+            background: #2ecc71;
+        }
+
+        .tab-status.pending {
+            background: #555;
+        }
+
+        .project-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .project-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .project-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        /* 项目概览卡片 */
+        .project-overview {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .project-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .project-subtitle {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        .overview-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-value.highlight {
+            color: #e74c3c;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        /* 流程时间线 */
+        .flow-section {
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 28px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 4px;
+            padding: 14px 18px;
+            background: #16162a;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .timeline-item:hover {
+            background: #1a1a30;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -22px;
+            top: 18px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid;
+        }
+
+        .timeline-item.done::before {
+            background: #2ecc71;
+            border-color: #2ecc71;
+        }
+
+        .timeline-item.running::before {
+            background: transparent;
+            border-color: #f39c12;
+            animation: pulse 1.5s infinite;
+        }
+
+        .timeline-item.pending::before {
+            background: transparent;
+            border-color: #555;
+        }
+
+        .timeline-item.current {
+            border-color: rgba(243, 156, 18, 0.3);
+            background: rgba(243, 156, 18, 0.05);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .item-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .item-badge {
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 10px;
+        }
+
+        .item-badge.done {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+        }
+
+        .item-badge.running {
+            background: rgba(243, 156, 18, 0.15);
+            color: #f39c12;
+        }
+
+        .item-badge.pending {
+            background: rgba(255, 255, 255, 0.05);
+            color: #666;
+        }
+
+        .item-badge.waiting {
+            background: rgba(52, 152, 219, 0.15);
+            color: #3498db;
+        }
+
+        .item-desc {
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .item-desc .owner {
+            color: #aaa;
+        }
+
+        .skill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            padding: 2px 8px;
+            background: rgba(155, 89, 182, 0.15);
+            color: #9b59b6;
+            border-radius: 4px;
+        }
+
+        /* 当前操作提示 */
+        .current-action {
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.08), rgba(231, 76, 60, 0.08));
+            border: 1px solid rgba(243, 156, 18, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .action-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #f39c12;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-desc {
+            font-size: 13px;
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ccc;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* 进度条 */
+        .progress-bar-wrapper {
+            margin-top: 16px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #f39c12);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* 隐藏的project内容 */
+        .project-content-page {
+            display: none;
+        }
+
+        .project-content-page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-bar">
+        <div class="logo">
+            <div class="logo-icon">♪</div>
+            <span class="logo-text">云音乐会员 AI Bot</span>
+            <span class="logo-badge">Beta</span>
+        </div>
+        <div class="user-info">
+            <span style="font-size: 13px; color: #888;">运营工作台</span>
+            <div class="user-avatar">运</div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- 左侧对话区 -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <div class="dot"></div>
+                AI 助手在线
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-avatar">♪</div>
+                    <div class="message-content">
+                        👋 你好！我是云音乐会员AI助手。<br><br>
+                        当前你有 <strong>3个活动Project</strong> 在进行中，其中「三月大促」正处于<strong>配置执行阶段</strong>。<br><br>
+                        我可以帮你：<br>
+                        · 查看活动进度和状态<br>
+                        · 执行自动化配置任务<br>
+                        · 创建新的活动Project<br><br>
+                        需要我做什么？
+                    </div>
+                </div>
+                <div class="message user">
+                    <div class="message-avatar">运</div>
+                    <div class="message-content">
+                        帮我看一下三月大促的营销创建进度
+                    </div>
+                </div>
+                <div class="message bot">
+                    <div class="message-avatar">♪</div>
+                    <div class="message-content">
+                        📊 「三月大促」营销创建进度如下：<br><br>
+                        ✅ 活动页定价方案已确认<br>
+                        ✅ 收银台定价已完成<br>
+                        🔄 <strong>收银台商品配置</strong> - 进行中<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;已通过API创建 <strong>42/56</strong> 条营销（待上架）<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;预计剩余 14 条约 15秒内完成<br>
+                        ⏳ 前端校验上架 - 等待创建完成后执行<br><br>
+                        <span class="action-btn">▶ 继续执行创建</span>
+                        <span class="action-btn confirm">✓ 查看已创建列表</span>
+                    </div>
+                </div>
+                <div class="message user">
+                    <div class="message-avatar">运</div>
+                    <div class="message-content">
+                        好的，继续执行，完成后通知我做确认
+                    </div>
+                </div>
+                <div class="message bot">
+                    <div class="message-avatar">♪</div>
+                    <div class="message-content">
+                        ✅ 收到！正在继续执行剩余 14 条营销的API创建...<br><br>
+                        <span style="color: #f39c12;">⚡ Skill执行中：营销批量创建</span><br>
+                        <span style="font-size: 11px; color: #888;">模式：API快速创建 → 前端校验上架</span><br><br>
+                        完成后我会立即通知你进行确认审核。你也可以在右侧Project面板实时查看进度。
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <div class="chat-input-wrapper">
+                    <input type="text" class="chat-input" placeholder="输入消息，与AI助手对话..." id="chatInput">
+                    <button class="send-btn" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧Project面板 -->
+        <div class="project-panel">
+            <div class="project-tabs">
+                <div class="project-tab active" onclick="switchTab(this, 'march')">
+                    <span class="tab-status running"></span>
+                    三月大促
+                </div>
+                <div class="project-tab" onclick="switchTab(this, 'memberday')">
+                    <span class="tab-status pending"></span>
+                    4月会员日
+                </div>
+                <div class="project-tab" onclick="switchTab(this, 'spring')">
+                    <span class="tab-status done"></span>
+                    春节活动
+                </div>
+                <div class="project-tab" style="color: #555;">
+                    + 新建Project
+                </div>
+            </div>
+
+            <div class="project-content">
+                <!-- 三月大促 -->
+                <div class="project-content-page active" id="page-march">
+                    <div class="project-overview">
+                        <div class="project-title">🎯 三月大促活动</div>
+                        <div class="project-subtitle">2025.03.15 - 2025.03.25 · 活动定级：S级</div>
+                        <div class="overview-stats">
+                            <div class="stat-card">
+                                <div class="stat-value">18</div>
+                                <div class="stat-label">总流程节点</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: #2ecc71;">8</div>
+                                <div class="stat-label">已完成</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value highlight">3</div>
+                                <div class="stat-label">进行中</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: #555;">7</div>
+                                <div class="stat-label">待开始</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-label">
+                                <span>整体进度</span>
+                                <span>52%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 52%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 当前操作 -->
+                    <div class="current-action">
+                        <div class="action-title">
+                            ⚡ 当前任务：收银台商品配置
+                        </div>
+                        <div class="action-desc">
+                            AI正在通过API快速创建营销（42/56已完成），创建完毕后将自动进入前端校验环节。<br>
+                            预计完成时间：<strong>2分钟内</strong>。完成后需要<strong>运营确认</strong>后上架。
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary">查看执行详情</button>
+                            <button class="btn btn-secondary">暂停执行</button>
+                            <button class="btn btn-secondary">补充文档</button>
+                        </div>
+                    </div>
+
+                    <!-- 阶段一 -->
+                    <div class="flow-section">
+                        <div class="section-header">📋 阶段一：活动策划</div>
+                        <div class="timeline">
+                            <div class="timeline-item done">
+                                <div class="item-header">
+                                    <span class="item-title">活动定级 & 目标测算</span>
+                                    <span class="item-badge done">✓ 已完成</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 运营A</span>
+                                    <span>S级大促 · 目标GMV 500W</span>
+                                    <span class="skill-tag">🤖 AI测算</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item done">
+                                <div class="item-header">
+                                    <span class="item-title">活动主题确认 & 方案产出</span>
+                                    <span class="item-badge done">✓ 已完成</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 运营A</span>
+                                    <span>主题：春日焕新季</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item done">
+                                <div class="item-header">
+                                    <span class="item-title">活动页定价 & 收银台定价</span>
+                                    <span class="item-badge done">✓ 已完成</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 运营B</span>
+                                    <span>已确认 12 个价格方案</span>
+                                    <span class="skill-tag">🤖 AI定价</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item done">
+                                <div class="item-header">
+                                    <span class="item-title">资源布局规划</span>
+                                    <span class="item-badge done">✓ 已完成</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 运营A</span>
+                                    <span>已匹配资源方案并审核通过</span>
+                                    <span class="skill-tag">🤖 AI匹配</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 阶段二 -->
+                    <div class="flow-section">
+                        <div class="section-header">⚙️ 阶段二：活动配置 & 执行</div>
+                        <div class="timeline">
+                            <div class="timeline-item done">
+                                <div class="item-header">
+                                    <span class="item-title">设计沟通 & 页面切图</span>
+                                    <span class="item-badge done">✓ 已完成</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 设计C</span>
+                                    <span>视觉终稿已交付</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item done">
+                                <div class="item-header">
+                                    <span class="item-title">报备（客服 & 法务）</span>
+                                    <span class="item-badge done">✓ 已完成</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 运营A</span>
+                                    <span>报备单号 #20250301</span>
+                                    <span class="skill-tag">🤖 AI自动报备</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item done">
+                                <div class="item-header">
+                                    <span class="item-title">商品创建（营销ID）</span>
+                                    <span class="item-badge done">✓ 已完成</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 AI自动执行</span>
+                                    <span>已创建 24 个营销ID</span>
+                                    <span class="skill-tag">🤖 API创建+校验</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item done">
+                                <div class="item-header">
+                                    <span class="item-title">页面搭建</span>
+                                    <span class="item-badge done">✓ 已完成</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 运营B</span>
+                                    <span>易搭页面已搭建完成</span>
+                                    <span class="skill-tag">🤖 AI辅助搭建</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item running current">
+                                <div class="item-header">
+                                    <span class="item-title">🔄 收银台商品配置</span>
+                                    <span class="item-badge running">⚡ 执行中</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 AI自动执行</span>
+                                    <span>API创建 42/56 · 前端校验待执行</span>
+                                    <span class="skill-tag">🤖 混合模式</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item running">
+                                <div class="item-header">
+                                    <span class="item-title">🔄 玩法中台搭建</span>
+                                    <span class="item-badge running">配置中</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 运营B</span>
+                                    <span>签到、抽奖、任务体系配置中</span>
+                                    <span class="skill-tag">🤖 AI自动搭建</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item running">
+                                <div class="item-header">
+                                    <span class="item-title">🔄 客服规则同步</span>
+                                    <span class="item-badge waiting">待确认</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 运营A 确认</span>
+                                    <span>AI已生成规则文档，待运营审核</span>
+                                    <span class="skill-tag">🤖 AI生成</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item pending">
+                                <div class="item-header">
+                                    <span class="item-title">功能测试 & 链路测试</span>
+                                    <span class="item-badge pending">待开始</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 AI自动化测试</span>
+                                    <span>等待配置完成后执行</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item pending">
+                                <div class="item-header">
+                                    <span class="item-title">最终检查</span>
+                                    <span class="item-badge pending">待开始</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 AI + 运营A</span>
+                                    <span>AI自动化检查 + 人工复核</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item pending">
+                                <div class="item-header">
+                                    <span class="item-title">活动上线报备</span>
+                                    <span class="item-badge pending">待开始</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 AI自动执行</span>
+                                    <span>分析方案并发布报备</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 阶段三 -->
+                    <div class="flow-section">
+                        <div class="section-header">🚀 阶段三：活动上线</div>
+                        <div class="timeline">
+                            <div class="timeline-item pending">
+                                <div class="item-header">
+                                    <span class="item-title">资源投放</span>
+                                    <span class="item-badge pending">待开始</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 AI自动执行</span>
+                                    <span>自动化投放 & 素材赛马</span>
+                                </div>
+                            </div>
+                            <div class="timeline-item pending">
+                                <div class="item-header">
+                                    <span class="item-title">数据监控</span>
+                                    <span class="item-badge pending">待开始</span>
+                                </div>
+                                <div class="item-desc">
+                                    <span class="owner">📌 AI实时监控</span>
+                                    <span>实时数据看板 & 异常告警</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4月会员日 -->
+                <div class="project-content-page" id="page-memberday">
+                    <div class="project-overview">
+                        <div class="project-title">🎵 4月会员日活动</div>
+                        <div class="project-subtitle">2025.04.08 · 活动定级：A级</div>
+                        <div class="overview-stats">
+                            <div class="stat-card">
+                                <div class="stat-value">15</div>
+                                <div class="stat-label">总流程节点</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: #2ecc71;">2</div>
+                                <div class="stat-label">已完成</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value highlight">1</div>
+                                <div class="stat-label">进行中</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: #555;">12</div>
+                                <div class="stat-label">待开始</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-label">
+                                <span>整体进度</span>
+                                <span>15%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 15%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 60px 0; color: #555;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📅</div>
+                        <div style="font-size: 14px;">活动策划阶段进行中</div>
+                        <div style="font-size: 12px; margin-top: 8px; color: #444;">预计 3月底 进入配置执行阶段</div>
+                    </div>
+                </div>
+
+                <!-- 春节活动 -->
+                <div class="project-content-page" id="page-spring">
+                    <div class="project-overview">
+                        <div class="project-title">🧧 春节活动</div>
+                        <div class="project-subtitle">2025.01.25 - 2025.02.10 · 活动定级：S级 · 已结束</div>
+                        <div class="overview-stats">
+                            <div class="stat-card">
+                                <div class="stat-value">20</div>
+                                <div class="stat-label">总流程节点</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: #2ecc71;">20</div>
+                                <div class="stat-label">已完成</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: #2ecc71;">0</div>
+                                <div class="stat-label">进行中</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: #555;">0</div>
+                                <div class="stat-label">待开始</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-label">
+                                <span>整体进度</span>
+                                <span>100%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 100%; background: linear-gradient(90deg, #2ecc71, #27ae60);"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 60px 0; color: #555;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">✅</div>
+                        <div style="font-size: 14px; color: #2ecc71;">活动已圆满结束</div>
+                        <div style="font-size: 12px; margin-top: 8px; color: #444;">GMV达成率 112% · 复盘文档已归档</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab切换
+        function switchTab(el, projectId) {
+            document.querySelectorAll('.project-tab').forEach(tab => tab.classList.remove('active'));
+            el.classList.add('active');
+
+            document.querySelectorAll('.project-content-page').forEach(page => page.classList.remove('active'));
+            const targetPage = document.getElementById('page-' + projectId);
+            if (targetPage) targetPage.classList.add('active');
+        }
+
+        // 发送消息
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const messages = document.getElementById('chatMessages');
+
+            // 用户消息
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.innerHTML = `
+                <div class="message-avatar">运</div>
+                <div class="message-content">${text}</div>
+            `;
+            messages.appendChild(userMsg);
+
+            input.value = '';
+
+            // Bot回复
+            setTimeout(() => {
+                const botMsg = document.createElement('div');
+                botMsg.className = 'message bot';
+                botMsg.innerHTML = `
+                    <div class="message-avatar">♪</div>
+                    <div class="message-content">
+                        收到你的消息！我正在处理中... 🤔<br><br>
+                        <span style="font-size: 12px; color: #888;">（Demo演示，实际Bot将根据语义理解做出响应）</span>
+                    </div>
+                `;
+                messages.appendChild(botMsg);
+                messages.scrollTop = messages.scrollHeight;
+            }, 800);
+
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        // 回车发送
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
